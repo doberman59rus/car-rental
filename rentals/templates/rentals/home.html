@@ -1,0 +1,29 @@
+{% extends 'rentals/base.html' %}
+{% load static %}
+{% block content %}
+    <div style="text-align: center; margin-top: 80px;">
+        <h1 style="font-size: 48px; margin-bottom: 20px;">
+            <img src="{% static 'rentals/icons/steering-wheel.png' %}" width="48" style="vertical-align: middle; margin-right: 10px;"> CarRental
+        </h1>
+        <p style="font-size: 20px; color: #666; margin-bottom: 40px;">Аренда автомобилей по выгодным ценам</p>
+        <a href="{% url 'car_list' %}" class="btn" style="font-size: 20px; padding: 15px 40px;">Перейти в каталог</a>
+    </div>
+
+    <div style="margin-top: 60px;">
+        <h2 style="text-align: center; margin-bottom: 20px;">Почему выбирают нас</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            <div class="card" style="text-align: center;">
+                <h3><img src="{% static 'rentals/icons/wallet.png' %}" width="24" style="vertical-align: middle; margin-right: 5px;"> Лучшие цены</h3>
+                <p>От 2000 ₽ в сутки</p>
+            </div>
+            <div class="card" style="text-align: center;">
+                <h3><img src="{% static 'rentals/icons/insurance.png' %}" width="24" style="vertical-align: middle; margin-right: 5px;"> Страховка</h3>
+                <p>Все авто застрахованы</p>
+            </div>
+            <div class="card" style="text-align: center;">
+                <h3><img src="{% static 'rentals/icons/world-map.png' %}" width="24" style="vertical-align: middle; margin-right: 5px;"> Удобные филиалы</h3>
+                <p>В нескольких городах</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

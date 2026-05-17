@@ -1,0 +1,32 @@
+{% extends 'rentals/base.html' %}
+
+{% block content %}
+    <div class="card" style="max-width: 500px; margin: 50px auto;">
+        <h2>Отзыв о {{ car.brand }} {{ car.model }}</h2>
+        
+        {% if has_rental %}
+            <form method="post" style="margin-top: 20px;">
+                {% csrf_token %}
+                <p>
+                    <label>Оценка (1-5):</label><br>
+                    <select name="rating" required style="width: 100%; padding: 8px; margin-top: 5px;">
+                        <option value="5">5 — Отлично</option>
+                        <option value="4">4 — Хорошо</option>
+                        <option value="3">3 — Нормально</option>
+                        <option value="2">2 — Плохо</option>
+                        <option value="1">1 — Ужасно</option>
+                    </select>
+                </p>
+                <p>
+                    <label>Комментарий:</label><br>
+                    <textarea name="comment" rows="4" style="width: 100%; padding: 8px; margin-top: 5px;"></textarea>
+                </p>
+                <button type="submit" class="btn">Отправить</button>
+            </form>
+        {% else %}
+            <p style="margin-top: 20px; color: #dc3545;">Вы можете оставить отзыв только после завершённой аренды этого автомобиля.</p>
+        {% endif %}
+        
+        <a href="{% url 'car_detail' car.id %}" style="display: block; margin-top: 15px;">← Назад</a>
+    </div>
+{% endblock %}

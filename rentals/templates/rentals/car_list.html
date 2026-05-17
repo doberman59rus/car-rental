@@ -1,0 +1,62 @@
+{% extends 'rentals/base.html' %}
+{% load static %}
+{% block content %}
+    <div class="card" style="position: sticky; top: 80px; z-index: 999; margin-bottom: 20px; padding: 15px 20px;">
+
+        <h1 style="margin-bottom: 10px; font-size: 22px;">Каталог автомобилей</h1>
+
+        <div style="margin-bottom: 5px;">
+            {% if selected_category %}
+                <a href="{% url 'car_list' %}" class="btn" style="background: #666;">Все</a>
+            {% else %}
+                <a href="{% url 'car_list' %}" class="btn">Все</a>
+            {% endif %}
+            
+            {% for cat in categories %}
+                {% if selected_category == cat.id|slugify %}
+                    <a href="?category={{ cat.id }}" class="btn">{{ cat.name }}</a>
+                {% else %}
+                    <a href="?category={{ cat.id }}" class="btn" style="background: #666;">{{ cat.name }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div>
+            <strong>Город: </strong>
+            {% if selected_branch %}
+                <a href="?{% if selected_category %}category={{ selected_category }}{% endif %}" class="btn" style="background: #666; font-size: 13px; padding: 6px 14px;">Все</a>
+            {% else %}
+                <a href="?{% if selected_category %}category={{ selected_category }}{% endif %}" class="btn" style="font-size: 13px; padding: 6px 14px;">Все</a>
+            {% endif %}
+            
+            {% for branch in branches %}
+                {% if selected_branch == branch.id|slugify %}
+                    <a href="?{% if selected_category %}category={{ selected_category }}&{% endif %}branch={{ branch.id }}" class="btn" style="font-size: 13px; padding: 6px 14px;">{{ branch.city }}</a>
+                {% else %}
+                    <a href="?{% if selected_category %}category={{ selected_category }}&{% endif %}branch={{ branch.id }}" class="btn" style="background: #666; font-size: 13px; padding: 6px 14px;">{{ branch.city }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+        {% for car in cars %}
+            <div class="card-catalog" style="overflow: hidden;">
+                {% if car.image %}
+                    <img src="{{ car.image.url }}" alt="{{ car.brand }} {{ car.model }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;">
+                {% else %}
+                    <div style="width: 100%; height: 180px; background: #e0e0e0; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 14px;">Нет фото</div>
+                {% endif %}
+                <h3>{{ car.brand }} {{ car.model }}</h3>
+                <p><img src="{% static 'rentals/icons/price-tag.png' %}" width="22" style="vertical-align: middle;"> {{ car.category.name }} | {{ car.category.price_per_day }} ₽/день</p>
+                <p><img src="{% static 'rentals/icons/map.png' %}" width="22" style="vertical-align: middle;"> {{ car.branch.city }}, {{ car.branch.address }}</p>
+                <p><img src="{% static 'rentals/icons/schedule.png' %}" width="22" style="vertical-align: middle;"> {{ car.year }} г. | <img src="{% static 'rentals/icons/color-wheel.png' %}" width="22" style="vertical-align: middle;"> {{ car.color }}</p>
+                <p style="margin-bottom: 15px;"><img src="{% static 'rentals/icons/roadmap.png' %}" width="22" style="vertical-align: middle;"> {{ car.mileage }} км | <img src="{% static 'rentals/icons/license-plate.png' %}" width="22" style="vertical-align: middle;"> {{ car.license_plate }}</p>
+                <a href="{% url 'car_detail' car.id %}" class="btn">Подробнее</a>
+            </div>
+        {% empty %}
+            <p>Нет доступных автомобилей в этой категории.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

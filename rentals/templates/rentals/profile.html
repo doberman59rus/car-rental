@@ -1,0 +1,44 @@
+{% extends 'rentals/base.html' %}
+
+{% block content %}
+    <h1>Личный кабинет</h1>
+
+    <div class="card" style="margin-bottom: 30px;">
+        <h2>Мои данные</h2>
+        <p><strong>Имя и фамилия:</strong> {{ client.user.get_full_name }}</p>
+        <p><strong>Email:</strong> {{ client.user.email }}</p>
+        <p><strong>Телефон:</strong> {{ client.phone|default:"Не указан" }}</p>
+        <p><strong>Паспорт:</strong> {{ client.passport|default:"Не указан" }}</p>
+        <p><strong>Стаж вождения:</strong> {{ client.driving_experience }} лет</p>
+        <a href="{% url 'update_profile' %}" class="btn">Редактировать</a>
+    </div>
+
+    <h2>Мои аренды</h2>
+    
+    {% if rentals %}
+        <div class="rentals-scroll" style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; border-radius: 10px; padding: 10px; background: #fafafa;">
+            {% for rental in rentals %}
+                <div class="card" style="margin-bottom: 10px; position: relative;">
+                    <p><strong>🚗 {{ rental.car.brand }} {{ rental.car.model }}</strong> ({{ rental.car.license_plate }})</p>
+                    <p>📅 {{ rental.start_date|date:"d.m.Y H:i" }} — {{ rental.end_date|date:"d.m.Y H:i" }}</p>
+                    <p>Статус: 
+                        {% if rental.status == 'active' %}
+                            <span style="color: green; font-weight: bold;">Активна</span>
+                        {% elif rental.status == 'completed' %}
+                            <span style="color: blue; font-weight: bold;">Завершена</span>
+                        {% else %}
+                            <span style="color: red; font-weight: bold;">Отменена</span>
+                        {% endif %}
+                    </p>
+                    {% if rental.status == 'active' %}
+                        <div style="margin-top: 10px;">
+                            <a href="{% url 'cancel_rental' rental.id %}" class="btn" style="background: #dc3545; font-size: 13px; padding: 5px 12px;" onclick="return confirm('Отменить аренду?')">Отменить</a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>У вас пока нет аренд.</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'rentals/base.html' %}
+
+{% block content %}
+    <div class="card" style="max-width: 500px; margin: 50px auto;">
+        <h2>Оформление аренды</h2>
+        <p><strong>{{ car.brand }} {{ car.model }}</strong></p>
+        <p>💰 {{ car.category.price_per_day }} ₽/сутки</p>
+        
+        <input type="hidden" id="price_data" value="{{ car.category.price_per_day }}">
+        
+        <form method="post" style="margin-top: 20px;">
+            {% csrf_token %}
+            <p>
+                <label>Дата и время начала:</label><br>
+                <input type="datetime-local" name="start_date" id="start_date" required style="width: 100%; padding: 8px; margin-top: 5px;">
+            </p>
+            <p>
+                <label>Дата и время окончания:</label><br>
+                <input type="datetime-local" name="end_date" id="end_date" required style="width: 100%; padding: 8px; margin-top: 5px;">
+            </p>
+            <p>
+                <label>Страховка:</label><br>
+                <select name="insurance_type" id="insurance_type" style="width: 100%; padding: 8px; margin-top: 5px;">
+                    <option value="osago">ОСАГО — 2 000 ₽</option>
+                    <option value="kasko">КАСКО — 5 000 ₽</option>
+                    <option value="full">Полное покрытие — 8 000 ₽</option>
+                </select>
+            </p>
+            <p>
+                <strong>Детализация:</strong><br>
+                <span id="detail_car">Аренда авто: 0 ₽</span><br>
+                <span id="detail_insurance">Страховка: 0 ₽</span>
+            </p>
+            <p id="price_info" style="font-size: 18px; font-weight: bold; color: #e94560; display: none;">
+                Итого: <span id="total_price">0</span> ₽
+            </p>
+            <button type="submit" class="btn">Забронировать</button>
+        </form>
+        
+        <a href="{% url 'car_detail' car.id %}" style="display: block; margin-top: 15px;">← Назад к автомобилю</a>
+    </div>
+
+    <script>
+        const pricePerDay = parseFloat(document.getElementById('price_data').value);
+        const startInput = document.getElementById('start_date');
+        const endInput = document.getElementById('end_date');
+        const insuranceSelect = document.getElementById('insurance_type');
+        const priceInfo = document.getElementById('price_info');
+        const totalPrice = document.getElementById('total_price');
+        const detailCar = document.getElementById('detail_car');
+        const detailInsurance = document.getElementById('detail_insurance');
+
+        // Установим минимальную дату — сейчас
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        startInput.min = now.toISOString().slice(0, 16);
+        
+        startInput.addEventListener('change', function() {
+            // Минимальная дата окончания = начало + 1 час
+            endInput.min = startInput.value;
+            calculatePrice();
+        });
+        
+        endInput.addEventListener('change', calculatePrice);
+        insuranceSelect.addEventListener('change', calculatePrice);
+
+        const insurancePrices = {
+            'osago': 2000,
+            'kasko': 5000,
+            'full': 8000
+        };
+
+        function calculatePrice() {
+            if (startInput.value && endInput.value) {
+                const start = new Date(startInput.value);
+                const end = new Date(endInput.value);
+                
+                if (end <= start) {
+                    priceInfo.style.display = 'none';
+                    return;
+                }
+                
+                const diffMs = end - start;
+                const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+                if (diffDays > 0) {
+                    const carTotal = diffDays * pricePerDay;
+                    const insuranceTotal = insurancePrices[insuranceSelect.value];
+                    const total = carTotal + insuranceTotal;
+                    
+                    detailCar.textContent = 'Аренда авто: ' + carTotal.toLocaleString() + ' ₽';
+                    detailInsurance.textContent = 'Страховка: ' + insuranceTotal.toLocaleString() + ' ₽';
+                    priceInfo.style.display = 'block';
+                    totalPrice.textContent = total.toLocaleString();
+                }
+            }
+        }
+    </script>
+{% endblock %}

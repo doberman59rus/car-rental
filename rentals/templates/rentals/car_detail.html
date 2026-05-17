@@ -1,0 +1,48 @@
+{% extends 'rentals/base.html' %}
+
+{% block content %}
+    <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <h1>{{ car.brand }} {{ car.model }}</h1>
+        
+        {% if car.image %}
+            <img src="{{ car.image.url }}" alt="{{ car.brand }} {{ car.model }}" style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 10px; margin-bottom: 20px;">
+        {% endif %}
+        
+        <table style="width: 100%; margin-top: 20px; border-collapse: collapse;">
+            <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Категория:</strong></td><td>{{ car.category.name }} ({{ car.category.price_per_day }} ₽/день)</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Год выпуска:</strong></td><td>{{ car.year }}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Цвет:</strong></td><td>{{ car.color }}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Пробег:</strong></td><td>{{ car.mileage }} км</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Госномер:</strong></td><td>{{ car.license_plate }}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>VIN:</strong></td><td>{{ car.vin }}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Филиал:</strong></td><td>{{ car.branch.city }}, {{ car.branch.address }}</td></tr>
+            <tr><td style="padding: 10px; border-bottom: 1px solid #ddd;"><strong>Статус:</strong></td><td>{{ car.get_status_display }}</td></tr>
+        </table>
+
+        <div style="margin-top: 30px;">
+            <h2>Отзывы</h2>
+            {% for review in reviews %}
+                <div class="card" style="margin-top: 10px;">
+                    <strong>{{ review.client.user.get_full_name }}</strong> — {{ review.rating }}/5
+                    <p>{{ review.comment }}</p>
+                    <small>{{ review.created_at|date:"d.m.Y" }}</small>
+                </div>
+            {% empty %}
+                <p>Отзывов пока нет.</p>
+            {% endfor %}
+        </div>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'add_review' car.id %}" class="btn" style="margin-top: 20px; background: #ffc107; color: #000;">Оставить отзыв</a>
+        {% endif %}
+
+        {% if car.status == 'available' %}
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_rental' car.id %}" class="btn" style="margin-top: 20px; background: #28a745;">Арендовать</a>
+            {% else %}
+                <a href="{% url 'login' %}?next={% url 'car_detail' car.id %}" class="btn" style="margin-top: 20px; background: #28a745;">Арендовать</a>
+            {% endif %}
+        {% endif %}
+        <a href="{% url 'car_list' %}" class="btn" style="margin-top: 20px;">← Назад в каталог</a>
+    </div>
+{% endblock %}

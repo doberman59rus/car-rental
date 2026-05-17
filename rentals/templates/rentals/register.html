@@ -1,0 +1,54 @@
+{% extends 'rentals/base.html' %}
+
+{% block content %}
+    <div class="card" style="max-width: 400px; margin: 50px auto;">
+        <h2>Регистрация</h2>
+        <form method="post" style="margin-top: 20px;">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div style="background: #f8d7da; color: #721c24; padding: 12px; border-radius: 5px; margin-bottom: 15px; font-size: 14px;">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            {% if 'too short' in error %}
+                                Пароль слишком короткий (минимум 8 символов)
+                            {% elif 'too common' in error %}
+                                Пароль слишком простой
+                            {% elif 'entirely numeric' in error %}
+                                Пароль не может состоять только из цифр
+                            {% elif 'similar' in error %}
+                                Пароль слишком похож на логин
+                            {% elif "didn't match" in error %}
+                                Пароли не совпадают
+                            {% elif 'exists' in error %}
+                                Пользователь с таким логином уже существует
+                            {% else %}
+                                {{ error }}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <p>
+                <label style="font-weight: bold;">Логин:</label><br>
+                <input type="text" name="username" required style="width: 100%; padding: 10px; margin-top: 5px; border: 2px solid #b0b0b0; border-radius: 5px; box-sizing: border-box; font-size: 14px; outline: none; background: #fafafa;" onfocus="this.style.borderColor='#e94560'; this.style.background='#fff';" onblur="this.style.borderColor='#b0b0b0'; this.style.background='#fafafa';">
+            </p>
+            <p>
+                <label style="font-weight: bold;">Пароль:</label><br>
+                <input type="password" name="password1" required style="width: 100%; padding: 10px; margin-top: 5px; border: 2px solid #b0b0b0; border-radius: 5px; box-sizing: border-box; font-size: 14px; outline: none; background: #fafafa;" onfocus="this.style.borderColor='#e94560'; this.style.background='#fff';" onblur="this.style.borderColor='#b0b0b0'; this.style.background='#fafafa';">
+                <small style="color: #888;">
+                    • Минимум 8 символов<br>
+                    • Не только цифры<br>
+                    • Не слишком простой
+                </small>
+            </p>
+            <p>
+                <label style="font-weight: bold;">Подтверждение пароля:</label><br>
+                <input type="password" name="password2" required style="width: 100%; padding: 10px; margin-top: 5px; border: 2px solid #b0b0b0; border-radius: 5px; box-sizing: border-box; font-size: 14px; outline: none; background: #fafafa;" onfocus="this.style.borderColor='#e94560'; this.style.background='#fff';" onblur="this.style.borderColor='#b0b0b0'; this.style.background='#fafafa';">
+            </p>
+            <button type="submit" class="btn" style="width: 100%; padding: 12px; font-size: 16px; margin-top: 10px;">Зарегистрироваться</button>
+        </form>
+        <p style="margin-top: 15px; text-align: center;">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+    </div>
+{% endblock %}
